@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+venv/
+.venv/
+
+# Environment Variables
+.env
+
+# Database
+ip_tracker.db
+
+# Editor
+.vscode/
+
+# Cache
+.pytest_cache/

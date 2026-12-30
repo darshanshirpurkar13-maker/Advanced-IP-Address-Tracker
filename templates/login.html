@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Tracker | Secure Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <!-- Background Effects -->
+    <div class="auth-background">
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+        <div class="glow glow-three"></div>
+    </div>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <!-- Logo -->
+            <div class="logo">
+                <div class="logo-icon">
+                    <span>IP</span>
+                </div>
+
+                <h2>IP TRACKER</h2>
+                <p class="brand-tagline">
+                    ADVANCED IP INTELLIGENCE
+                </p>
+            </div>
+
+            <!-- Welcome -->
+            <div class="welcome">
+                <span class="welcome-label">
+                    SECURE ACCESS PORTAL
+                </span>
+
+                <h1>Welcome Back<span>.</span></h1>
+
+                <p>
+                    Sign in to access your security dashboard.
+                </p>
+            </div>
+
+            <!-- Login Form -->
+            <form action="/login" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                {% if error %}
+                <div class="error-message" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <!-- Email -->
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <!-- Password -->
+                <div class="input-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <!-- Show Password -->
+                <div class="show-password">
+                    <input type="checkbox" id="showPassword">
+                    <label for="showPassword">
+                        Show Password
+                    </label>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="login-btn">
+                    <span>Sign In to Dashboard</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+            </form>
+
+            <!-- Register Link -->
+            <div class="register-link">
+                Don't have an account?
+                <a href="/register">Create Account</a>
+            </div>
+
+            <!-- Security Footer -->
+            <div class="security-note">
+                <span class="security-icon">🔒</span>
+                <span>Protected by Secure Authentication</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

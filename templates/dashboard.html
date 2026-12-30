@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IP Tracker | Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                <span>IP</span> TRACKER
+            </div>
+
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <a href="/dashboard" class="nav-item active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#tracker" class="nav-item">
+                <span>⌕</span> IP Lookup
+            </a>
+
+            <a href="#history" class="nav-item">
+                <span>◷</span> Search History
+            </a>
+
+           <div class="sidebar-bottom">
+    <form action="/logout" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit" class="nav-item logout-link">
+            <span>↪</span> Logout
+        </button>
+    </form>
+</div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+           
+<!-- TOPBAR -->
+<header class="dashboard-topbar">
+
+    <div>
+        <h2>Dashboard</h2>
+        <p>IP Address Intelligence Platform</p>
+    </div>
+
+    <div class="user-profile">
+        <div class="user-avatar">U</div>
+        <span>{{ name }}</span>
+    </div>
+
+</header>
+
+
+            <!-- WELCOME -->
+            <section class="welcome-section">
+
+                <div>
+                    <h1>Welcome back, {{ name }}!</h1>
+                    <p>Monitor and explore public IP address information.</p>
+                </div>
+
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    System Online
+                </div>
+
+            </section>
+
+
+<!-- IP LOOKUP STATISTICS -->
+
+<section class="statistics-section">
+
+    <div class="section-heading">
+        <h2>IP Lookup Statistics</h2>
+        <p>Overview of your IP tracking activity.</p>
+    </div>
+
+    <div class="statistics-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">⌕</div>
+            <h3>Total Searches</h3>
+            <h2 id="totalSearches">{{ total_searches }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">◎</div>
+            <h3>Unique IP Addresses</h3>
+            <h2 id="uniqueIPs">{{ unique_ips }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🌍</div>
+            <h3>Countries Tracked</h3>
+            <h2 id="countriesTracked">{{ countries_tracked }}</h2>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- IP SEARCH INSIGHTS -->
+
+<section class="insights-section">
+
+    <div class="section-heading">
+        <h2>IP Search Insights</h2>
+        <p>Important insights from your search activity.</p>
+    </div>
+
+    <div class="insights-grid">
+
+        <div class="insight-card">
+            <h3>Most Searched IP</h3>
+            <p>
+                {{ most_searched_ip["ip"] if most_searched_ip else "N/A" }}
+            </p>
+            <span>
+                {{ most_searched_ip["total"] if most_searched_ip else 0 }}
+                searches
+            </span>
+        </div>
+
+        <div class="insight-card">
+            <h3>Most Searched Country</h3>
+            <p>
+                {{ most_searched_country["country"] if most_searched_country else "N/A" }}
+            </p>
+            <span>
+                {{ most_searched_country["total"] if most_searched_country else 0 }}
+                searches
+            </span>
+        </div>
+
+        <div class="insight-card">
+            <h3>Latest Search</h3>
+            <p>
+                {{ latest_search["created_at"] if latest_search else "No searches yet" }}
+            </p>
+            <span>Last IP lookup</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- COUNTRY-WISE ANALYTICS -->
+
+<section class="analytics-section">
+
+    <div class="section-heading">
+        <h2>Country-wise Search Analytics</h2>
+        <p>Visual overview of IP searches by country.</p>
+    </div>
+
+    <div class="analytics-card">
+
+        <div class="analytics-header">
+            <h3>IP Searches by Country</h3>
+            <span class="analytics-label">ANALYTICS</span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="countryChart"></canvas>
+        </div>
+
+        <p id="emptyChartMessage" class="empty-chart" style="display:none;">
+            No country data available yet.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- COUNTRY-WISE PIE CHART -->
+
+<section class="pie-chart-section">
+
+    <div class="section-heading">
+        <h2>Country Search Distribution</h2>
+        <p>Percentage of searches by country.</p>
+    </div>
+
+    <div class="analytics-card">
+
+        <div class="chart-container">
+            <canvas id="countryPieChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- IP VERSION DISTRIBUTION -->
+
+<section class="version-section">
+
+    <div class="section-heading">
+        <h2>IP Version Distribution</h2>
+        <p>IPv4 and IPv6 search statistics.</p>
+    </div>
+
+    <div class="analytics-card">
+
+        <div class="chart-container">
+            <canvas id="ipVersionChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+
+            <!-- INFORMATION CARDS -->
+            <section class="overview-grid">
+
+                <div class="overview-card">
+                    <div class="overview-icon">⌕</div>
+                    <h3>IP Intelligence</h3>
+                    <p>Explore public IP information</p>
+                </div>
+
+                <div class="overview-card">
+                    <div class="overview-icon">◎</div>
+                    <h3>Geolocation</h3>
+                    <p>View approximate IP locations</p>
+                </div>
+
+                <div class="overview-card">
+                    <div class="overview-icon">⌘</div>
+                    <h3>Network Details</h3>
+                    <p>Discover ISP and timezone data</p>
+                </div>
+
+            </section>
+            <!-- RECENT SEARCH ACTIVITY -->
+
+<section class="recent-activity-section">
+
+    <div class="section-heading">
+        <h2>Recent Search Activity</h2>
+        <p>Your latest IP lookup records.</p>
+    </div>
+
+    <div class="recent-activity-list">
+
+        {% for item in history[:5] %}
+
+        <div class="activity-item">
+            <div class="activity-indicator"></div>
+            <div>
+                <h3>
+    <a href="#ipInput"
+   data-ip="{{ item.ip }}"
+   onclick="loadHistoryIP(this.dataset.ip); return false;">
+    {{ item.ip }}
+</a>
+</h3>
+                <p>{{ item["city"] or "Unknown City" }},
+                   {{ item["country"] or "Unknown Country" }}</p>
+            </div>
+
+            <span>{{ item["created_at"] }}</span>
+        </div>
+
+        {% else %}
+
+        <p>No recent activity available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+
+            <!-- IP TRACKER -->
+            <section class="tracker-section" id="tracker">
+
+                <div class="section-heading">
+                    <h2>IP Address Lookup</h2>
+                    <p>Enter a public IP address to explore its details.</p>
+                </div>
+
+                <div class="tracker-card">
+
+                    <label for="ipInput">IP ADDRESS</label>
+
+                    <div class="search-box">
+
+                        <input
+                            type="text"
+                            id="ipInput"
+                            placeholder="Example: 8.8.8.8"
+                        >
+
+                        <button onclick="trackIP()">
+                            Track IP →
+                        </button>
+
+                    </div>
+
+                    <p class="input-note">
+                        Enter a public IPv4 or IPv6 address.
+                    </p>
+
+                </div>
+
+                <div id="result" class="result-card"></div>
+
+<!-- IP LOCATION MAP -->
+
+<div class="map-section">
+
+    <div class="section-heading">
+        <h2>IP Location Map</h2>
+        <p>Approximate geographic location of the searched IP.</p>
+    </div>
+
+    <div id="ipMap"></div>
+
+</div>
+
+
+            </section>
+
+
+            
+
+<!-- SEARCH HISTORY -->
+<section class="history-section" id="history">
+
+    <div class="section-heading">
+        <h2>Search History</h2>
+        <p>Your recent IP address lookup records.</p>
+    </div>
+
+    <form action="/history/clear"
+      method="POST"
+      onsubmit="return confirm('Are you sure you want to clear all search history?');">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <button type="submit" class="clear-history-btn">
+        Clear All History
+    </button>
+
+</form>
+
+<!-- EXPORT HISTORY BUTTON -->
+<a href="/history/export" class="export-btn">
+    <span>↓</span> Export CSV
+</a>
+
+
+    {% if history %}
+
+    <div class="history-table-wrapper">
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Country</th>
+                    <th>City</th>
+                    <th>ISP</th>
+                    <th>Date & Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item["ip"] }}</td>
+                    <td>{{ item["country"] or "N/A" }}</td>
+                    <td>{{ item["city"] or "N/A" }}</td>
+                    <td>{{ item["isp"] or "N/A" }}</td>
+                    <td>{{ item["created_at"] }}</td>
+
+                    <td>
+                       <form action="/history/delete/{{ item['id'] }}"
+      method="POST"
+      onsubmit="return confirm('Delete this search record?');">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <button type="submit" class="delete-btn">
+        Delete
+    </button>
+
+</form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+        <p>No search history available yet. Search an IP address to get started.</p>
+    {% endif %}
+
+</section>
+
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                IP Tracker | Cybersecurity Project
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+   <script type="application/json" id="country-data">
+    {{ country_stats | tojson }}
+</script>
+
+<script type="application/json" id="ip-version-data">
+    {{ ip_version_stats | tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
