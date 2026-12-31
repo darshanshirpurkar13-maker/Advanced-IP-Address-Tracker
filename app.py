@@ -295,6 +295,7 @@ def logout():
     session.clear()
     return redirect("/")
 
+
 # ADVANCED IP TRACKER API
 @app.route("/api/track")
 def track_ip():
@@ -316,6 +317,7 @@ def track_ip():
     except ValueError:
         return jsonify({"error": "Invalid IP address"}), 400
 
+    # IP LOOKUP API
     try:
         response = requests.get(
             f"https://ipapi.co/{ip}/json/",
@@ -323,8 +325,13 @@ def track_ip():
         )
 
         if response.status_code == 429:
+            app.logger.warning(
+                "IPAPI RATE LIMIT: %s",
+                response.text[:500]
+            )
+
             return jsonify({
-                "error": "API rate limit reached. Try again later."
+                "error": "IP lookup provider rate limit reached. Please try later."
             }), 429
 
         response.raise_for_status()
@@ -358,7 +365,6 @@ def track_ip():
         return jsonify({
             "ip": data.get("ip"),
             "ip_type": f"IPv{address.version}",
-
             "country": data.get("country_name"),
             "country_code": country_code,
             "country_flag": None,
@@ -366,24 +372,23 @@ def track_ip():
                 f"https://flagcdn.com/w40/{country_code.lower()}.png"
                 if country_code else None
             ),
-
             "continent": data.get("continent_code"),
             "city": data.get("city"),
             "region": data.get("region"),
             "postal": data.get("postal"),
             "capital": data.get("country_capital"),
-
             "isp": organization,
             "organization": organization,
             "asn": data.get("asn"),
             "domain": None,
-
             "timezone": data.get("timezone"),
             "latitude": data.get("latitude"),
             "longitude": data.get("longitude")
         })
 
-    except requests.RequestException:
+    except requests.RequestException as error:
+        app.logger.error("IP lookup request failed: %s", error)
+
         return jsonify({
             "error": "Unable to contact IP lookup service"
         }), 502
