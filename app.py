@@ -342,12 +342,13 @@ def track_ip():
                 "error": "IP lookup failed"
             }), 400
 
+        
         # EXTRACT API DETAILS
         country_code = data.get("countryCode")
         organization = data.get("asnOrganization")
 
         time_zones = data.get("timeZones") or []
-        timezone = ", ".join(time_zones) if time_zones else None
+        timezone = time_zones[0] if time_zones else None
 
         history_data = {
             "ip": data.get("ipAddress"),
@@ -363,6 +364,7 @@ def track_ip():
             session["user_id"],
             history_data
         )
+
 
         # SEND ADVANCED RESULTS
         return jsonify({
