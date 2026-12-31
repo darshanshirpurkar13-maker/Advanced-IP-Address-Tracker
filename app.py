@@ -296,6 +296,7 @@ def logout():
     return redirect("/")
 
 
+
 # ADVANCED IP TRACKER API
 @app.route("/api/track")
 def track_ip():
@@ -320,16 +321,15 @@ def track_ip():
     # IP LOOKUP API
     try:
         response = requests.get(
-            f"https://ipapi.co/{ip}/json/",
+            f"https://free.freeipapi.com/api/v1/json/{ip}",
             timeout=10
         )
 
         if response.status_code == 429:
             app.logger.warning(
-                "IPAPI RATE LIMIT: %s",
+                "FREEIPAPI RATE LIMIT: %s",
                 response.text[:500]
             )
-
             return jsonify({
                 "error": "IP lookup provider rate limit reached. Please try later."
             }), 429
@@ -337,22 +337,25 @@ def track_ip():
         response.raise_for_status()
         data = response.json()
 
-        if data.get("error"):
+        if not data.get("ipAddress"):
             return jsonify({
                 "error": "IP lookup failed"
             }), 400
 
         # EXTRACT API DETAILS
-        country_code = data.get("country_code")
-        organization = data.get("org")
+        country_code = data.get("countryCode")
+        organization = data.get("asnOrganization")
+
+        time_zones = data.get("timeZones") or []
+        timezone = ", ".join(time_zones) if time_zones else None
 
         history_data = {
-            "ip": data.get("ip"),
-            "country": data.get("country_name"),
-            "city": data.get("city"),
-            "region": data.get("region"),
+            "ip": data.get("ipAddress"),
+            "country": data.get("countryName"),
+            "city": data.get("cityName"),
+            "region": data.get("regionName"),
             "isp": organization,
-            "timezone": data.get("timezone")
+            "timezone": timezone
         }
 
         # SAVE SEARCH HISTORY
@@ -363,32 +366,37 @@ def track_ip():
 
         # SEND ADVANCED RESULTS
         return jsonify({
-            "ip": data.get("ip"),
+            "ip": data.get("ipAddress"),
             "ip_type": f"IPv{address.version}",
-            "country": data.get("country_name"),
+
+            "country": data.get("countryName"),
             "country_code": country_code,
             "country_flag": None,
             "flag_url": (
                 f"https://flagcdn.com/w40/{country_code.lower()}.png"
                 if country_code else None
             ),
-            "continent": data.get("continent_code"),
-            "city": data.get("city"),
-            "region": data.get("region"),
-            "postal": data.get("postal"),
-            "capital": data.get("country_capital"),
+
+            "continent": data.get("continent"),
+            "city": data.get("cityName"),
+            "region": data.get("regionName"),
+            "postal": data.get("zipCode"),
+            "capital": data.get("capital"),
+
             "isp": organization,
             "organization": organization,
             "asn": data.get("asn"),
             "domain": None,
-            "timezone": data.get("timezone"),
+
+            "timezone": timezone,
             "latitude": data.get("latitude"),
             "longitude": data.get("longitude")
         })
 
     except requests.RequestException as error:
-        app.logger.error("IP lookup request failed: %s", error)
-
+        app.logger.error(
+            "IP lookup request failed: %s", error
+        )
         return jsonify({
             "error": "Unable to contact IP lookup service"
         }), 502
