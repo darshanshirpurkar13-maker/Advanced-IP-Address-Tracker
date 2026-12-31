@@ -295,16 +295,12 @@ def logout():
     session.clear()
     return redirect("/")
 
-
-
 # ADVANCED IP TRACKER API
 @app.route("/api/track")
 def track_ip():
 
     if "user_id" not in session:
-        return jsonify({
-            "error": "Please login first"
-        }), 401
+        return jsonify({"error": "Please login first"}), 401
 
     ip = request.args.get("ip", "").strip()
 
@@ -318,13 +314,11 @@ def track_ip():
             }), 400
 
     except ValueError:
-        return jsonify({
-            "error": "Invalid IP address"
-        }), 400
+        return jsonify({"error": "Invalid IP address"}), 400
 
     try:
         response = requests.get(
-            f"https://ipwho.is/{ip}",
+            f"https://ipapi.co/{ip}/json/",
             timeout=10
         )
 
@@ -336,26 +330,25 @@ def track_ip():
         response.raise_for_status()
         data = response.json()
 
-        if data.get("success") is not True:
+        if data.get("error"):
             return jsonify({
                 "error": "IP lookup failed"
             }), 400
 
         # EXTRACT API DETAILS
-        flag = data.get("flag") or {}
-        connection = data.get("connection") or {}
-        timezone = data.get("timezone") or {}
+        country_code = data.get("country_code")
+        organization = data.get("org")
 
-        # SAVE SEARCH HISTORY
         history_data = {
             "ip": data.get("ip"),
-            "country": data.get("country"),
+            "country": data.get("country_name"),
             "city": data.get("city"),
             "region": data.get("region"),
-            "isp": connection.get("isp"),
-            "timezone": timezone.get("id")
+            "isp": organization,
+            "timezone": data.get("timezone")
         }
 
+        # SAVE SEARCH HISTORY
         save_search_history(
             session["user_id"],
             history_data
@@ -364,25 +357,28 @@ def track_ip():
         # SEND ADVANCED RESULTS
         return jsonify({
             "ip": data.get("ip"),
-            "ip_type": address.version == 4 and "IPv4" or "IPv6",
+            "ip_type": f"IPv{address.version}",
 
-            "country": data.get("country"),
-            "country_code": data.get("country_code"),
-            "country_flag": flag.get("emoji"),
-            "flag_url": flag.get("img"),
+            "country": data.get("country_name"),
+            "country_code": country_code,
+            "country_flag": None,
+            "flag_url": (
+                f"https://flagcdn.com/w40/{country_code.lower()}.png"
+                if country_code else None
+            ),
 
-            "continent": data.get("continent"),
+            "continent": data.get("continent_code"),
             "city": data.get("city"),
             "region": data.get("region"),
             "postal": data.get("postal"),
-            "capital": data.get("capital"),
+            "capital": data.get("country_capital"),
 
-            "isp": connection.get("isp"),
-            "organization": connection.get("org"),
-            "asn": connection.get("asn"),
-            "domain": connection.get("domain"),
+            "isp": organization,
+            "organization": organization,
+            "asn": data.get("asn"),
+            "domain": None,
 
-            "timezone": timezone.get("id"),
+            "timezone": data.get("timezone"),
             "latitude": data.get("latitude"),
             "longitude": data.get("longitude")
         })
@@ -391,6 +387,7 @@ def track_ip():
         return jsonify({
             "error": "Unable to contact IP lookup service"
         }), 502
+
     
 # DELETE ONE SEARCH HISTORY RECORD
 @app.route("/history/delete/<int:history_id>", methods=["POST"])
