@@ -123,9 +123,11 @@ def register():
 
 
 # LOGIN
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
 
+    if request.method == "GET":
+        return redirect("/")
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
 
