@@ -111,3 +111,22 @@ B.Voc Cyber Security Student
 
 This project is developed for educational and learning purposes.
 :::
+## Screenshots
+
+### Login Page
+![Login](screenshots/login.png)
+
+### Registration Page
+![Registration](screenshots/register.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### IP Lookup
+![IP Lookup](screenshots/ip-lookup.png)
+
+### IP Lookup Result
+![IP Result](screenshots/ip-result.png)
+
+### IP Location Map and Search History
+![Map and History](screenshots/map-history.png)
