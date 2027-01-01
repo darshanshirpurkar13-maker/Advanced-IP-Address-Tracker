@@ -34,8 +34,8 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
                 <span>⌕</span> IP Lookup
             </a>
 
-            <a href="#history" class="nav-item">
-                <span>◷</span> Search History
+            <a href="#profile" class="nav-item">
+                 <span>👤</span> Profile & Settings
             </a>
 
            <div class="sidebar-bottom">
@@ -64,9 +64,11 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     </div>
 
     <div class="user-profile">
-        <div class="user-avatar">U</div>
-        <span>{{ name }}</span>
+    <div class="user-avatar">
+        {{ name[0]|upper if name else 'U' }}
     </div>
+    <span>{{ name }}</span>
+</div>
 
 </header>
 
@@ -424,6 +426,32 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     {% else %}
         <p>No search history available yet. Search an IP address to get started.</p>
     {% endif %}
+
+</section>
+
+
+
+<!-- PROFILE & SETTINGS -->
+
+<section class="profile-section" id="profile">
+
+    <div class="section-heading">
+        <h2>Profile & Settings</h2>
+        <p>Manage your account information and profile.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-avatar-large">
+            {{ name[0]|upper if name else 'U' }}
+        </div>
+
+        <div class="profile-information">
+            <h3>{{ name }}</h3>
+            <p>IP Tracker User</p>
+        </div>
+
+    </div>
 
 </section>
 
